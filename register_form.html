@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SignChat Register</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(270deg, #0f2027, #203a43, #2c5364);
+  background-size: 400% 400%;
+  animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.register-container {
+  width: 420px;
+  padding: 50px 40px;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.register-container h2 {
+  text-align: center;
+  color: white;
+  margin-bottom: 30px;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  outline: none;
+}
+
+.input-group label {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: #ddd;
+  transition: 0.3s;
+}
+
+.input-group input:focus + label,
+.input-group input:valid + label {
+  top: -10px;
+  font-size: 12px;
+  color: #fff;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  color: #2575fc;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2575fc;
+  color: white;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-container">
+  <h2>Create Account</h2>
+
+  <form id="registerForm">
+
+    <div class="input-group">
+      <input type="text" name="fullname" required>
+      <label>Full Name</label>
+    </div>
+
+    <div class="input-group">
+      <input type="email" name="email" required>
+      <label>Email</label>
+    </div>
+
+    <div class="input-group">
+      <input type="text" name="username" required>
+      <label>Username</label>
+    </div>
+
+    <div class="input-group">
+      <input type="password" name="password" required>
+      <label>Password</label>
+    </div>
+
+    <div class="input-group">
+      <input type="password" name="confirmPassword" required>
+      <label>Confirm Password</label>
+    </div>
+
+    <button type="submit">Sign Up</button>
+
+  </form>
+
+  <div class="footer">
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </div>
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const formData = new FormData(this);
+
+  const data = {
+    fullname: formData.get("fullname"),
+    email: formData.get("email"),
+    username: formData.get("username"),
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword")
+  };
+
+  // ✅ Validation
+  if (data.password !== data.confirmPassword) {
+    alert("Passwords do not match ❌");
+    return;
+  }
+
+  if (data.password.length < 6) {
+    alert("Password must be at least 6 characters ❌");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:3000/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+
+    if(result.message.includes("success")) {
+      window.location.href = "login.html";
+    }
+
+  } catch (err) {
+    alert("Server error ❌");
+  }
+});
+</script>
+
+</body>
+</html>
